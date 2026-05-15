@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>SmartAqad – Islamic Finance Contract Matcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'DM Sans',sans-serif;background:#020c1b;min-height:100vh}
+#root{min-height:100vh}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes badgePop{0%{transform:scale(.4) translateX(-50%);opacity:0}70%{transform:scale(1.08) translateX(-50%)}100%{transform:scale(1) translateX(-50%);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.au{animation:fadeUp .42s ease forwards}
+.af{animation:fadeIn .3s ease forwards}
+.as{animation:slideIn .32s ease forwards}
+.fl{animation:float 3s ease-in-out infinite}
+.stagger>*{opacity:0;animation:fadeUp .42s ease forwards}
+.stagger>*:nth-child(1){animation-delay:.05s}
+.stagger>*:nth-child(2){animation-delay:.1s}
+.stagger>*:nth-child(3){animation-delay:.15s}
+.stagger>*:nth-child(4){animation-delay:.2s}
+.stagger>*:nth-child(5){animation-delay:.25s}
+.stagger>*:nth-child(6){animation-delay:.3s}
+.sc{max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden}
+.btn-p{width:100%;padding:15px;border-radius:17px;border:none;cursor:pointer;background:linear-gradient(135deg,#059669,#0d9488);color:#fff;font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;box-shadow:0 8px 24px rgba(5,150,105,.4);transition:transform .15s,box-shadow .15s}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(5,150,105,.5)}
+.btn-p:active{transform:scale(.97)}
+.btn-o{width:100%;padding:15px;border-radius:17px;cursor:pointer;background:transparent;color:#6ee7b7;font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;border:2px solid rgba(16,185,129,.4);transition:all .2s}
+.btn-o:hover{background:rgba(16,185,129,.1)}
+.btn-o:active{transform:scale(.97)}
+.card{border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04)}
+.opt{width:100%;text-align:left;border-radius:15px;padding:12px 14px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .2s;color:#e2e8f0;font-family:'DM Sans',sans-serif}
+.opt:hover:not(:disabled){border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08);transform:translateX(3px)}
+.opt.cor{border-color:#10b981!important;background:rgba(16,185,129,.15)!important;color:#a7f3d0!important;box-shadow:0 4px 18px rgba(16,185,129,.22)}
+.opt.wrg{border-color:#ef4444!important;background:rgba(239,68,68,.12)!important;color:#fca5a5!important}
+.opt.dim{border-color:rgba(255,255,255,.05)!important;background:rgba(255,255,255,.02)!important;color:rgba(255,255,255,.28)!important;pointer-events:none}
+.mo{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .2s ease}
+.mc{width:100%;max-width:400px;border-radius:26px;overflow:hidden;animation:fadeUp .28s ease;max-height:88vh;overflow-y:auto;background:#0a1628}
+.prog{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.pf{height:100%;border-radius:99px;background:linear-gradient(90deg,#059669,#0d9488,#06b6d4);transition:width .55s cubic-bezier(.4,0,.2,1)}
+.stk{position:sticky;top:0;z-index:40;background:rgba(2,12,27,.96);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.07)}
+.tab-bar{display:flex;border-bottom:1px solid rgba(255,255,255,.08)}
+.tab{flex:1;padding:12px 8px;background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.3);transition:color .2s;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.act{color:#10b981;border-bottom-color:#10b981}
+.cmini{border-radius:18px;padding:14px;border:2px solid;cursor:pointer;transition:all .2s;text-align:left;background:none;font-family:'DM Sans',sans-serif}
+.cmini:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.32)}
+.cmini:active{transform:scale(.97)}
+.bdg-c{border-radius:14px;padding:12px;border:1px solid;transition:all .3s}
+.bdg-e{background:rgba(217,119,6,.15);border-color:rgba(245,158,11,.5);box-shadow:0 4px 18px rgba(245,158,11,.14)}
+.bdg-l{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);opacity:.4}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#92400e,#b45309);border:1px solid rgba(245,158,11,.6);border-radius:99px;padding:11px 20px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 28px rgba(245,158,11,.38);animation:badgePop .45s ease;white-space:nowrap}
+.exbox{border-radius:18px;padding:16px;animation:fadeUp .38s ease}
+.cor-box{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3)}
+.wrg-box{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3)}
+.neu-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+const CONTRACTS=[
+{id:"murabahah",name:"Murabahah",emoji:"🏷️",grad:"linear-gradient(135deg,#059669,#0d9488)",border:"rgba(5,150,105,.5)",bg:"rgba(5,150,105,.13)",
+def:"Jualan kos-tambah-untung. Bank beli aset lalu jual semula kepada pelanggan pada harga kos + margin untung yang didedahkan, boleh bayar ansuran.",
+use:"Pembiayaan kereta, rumah, barangan perniagaan — di mana bank bertindak sebagai penjual.",
+issue:"Bank MESTI memiliki aset sebelum menjual. Kadar untung mesti tetap dari mula — tiada floating rate dibenarkan."},
+{id:"tawarruq",name:"Tawarruq",emoji:"💱",grad:"linear-gradient(135deg,#3b82f6,#6366f1)",border:"rgba(99,102,241,.5)",bg:"rgba(99,102,241,.13)",
+def:"Komoditi Murabahah — pelanggan beli komoditi atas bayaran tertangguh lalu jual segera kepada pihak ketiga untuk mendapat tunai.",
+use:"Pembiayaan peribadi, modal kerja, kad kredit Islam — apabila wang tunai diperlukan bukan aset fizikal.",
+issue:"Tiga transaksi mesti benar-benar berlaku secara berasingan. Tawarruq teratur yang bank susun jualan ketiga adalah kontroversi dalam kalangan ulama."},
+{id:"ijarah",name:"Ijarah",emoji:"🔑",grad:"linear-gradient(135deg,#7c3aed,#a855f7)",border:"rgba(168,85,247,.5)",bg:"rgba(168,85,247,.13)",
+def:"Kontrak pajakan Islam — bank beli aset dan sewakan hak guna kepada pelanggan atas bayaran sewa yang dipersetujui.",
+use:"Pajakan peralatan, hartanah, kenderaan tanpa pemindahan hak milik.",
+issue:"Bank (pemberi sewa) menanggung risiko pemilikan. Kos penyelenggaraan struktur aset adalah tanggungjawab bank."},
+{id:"aitab",name:"AITAB",emoji:"🚗",grad:"linear-gradient(135deg,#0891b2,#0284c7)",border:"rgba(8,145,178,.5)",bg:"rgba(8,145,178,.13)",
+def:"Al-Ijarah Thumma Al-Bay' — pajakan berakhir dengan jualan. Pelanggan menyewa aset dan pada akhir tempoh, kontrak jualan berasingan memindahkan hak milik.",
+use:"Setara hire-purchase untuk kenderaan dan peralatan di Malaysia.",
+issue:"Pajakan dan jualan MESTI dua kontrak berasingan. Tidak boleh dipakej sebagai satu obligasi mengikat dari awal."},
+{id:"mudarabah",name:"Mudarabah",emoji:"🤝",grad:"linear-gradient(135deg,#d97706,#ea580c)",border:"rgba(217,119,6,.5)",bg:"rgba(217,119,6,.13)",
+def:"Perkongsian untung: satu pihak (rab al-mal) beri modal, satu lagi (mudarib) beri kepakaran & pengurusan. Untung dikongsi; kerugian ditanggung penyedia modal.",
+use:"Akaun pelaburan Islam, dana pelaburan, struktur sukuk.",
+issue:"Mudarib TIDAK boleh jamin modal. Sebarang jaminan modal menukarkannya kepada pinjaman, merosakkan struktur Shariah."},
+{id:"musharakah",name:"Musharakah",emoji:"🏗️",grad:"linear-gradient(135deg,#e11d48,#db2777)",border:"rgba(225,29,72,.5)",bg:"rgba(225,29,72,.13)",
+def:"Usaha sama / perkongsian ekuiti di mana dua atau lebih pihak menyumbang modal dan berkongsi untung-rugi mengikut nisbah yang dipersetujui.",
+use:"Pembiayaan projek, pembiayaan PKS, Musharakah Mutanaqisah untuk pembiayaan rumah.",
+issue:"Kerugian MESTI dikongsi mengikut nisbah sumbangan modal. Nisbah untung boleh berbeza tapi TIDAK boleh dijamin."},
+{id:"wakalah",name:"Wakalah",emoji:"📋",grad:"linear-gradient(135deg,#0d9488,#059669)",border:"rgba(13,148,136,.5)",bg:"rgba(13,148,136,.13)",
+def:"Kontrak agensi — prinsipal (muwakkil) melantik ejen (wakil) untuk bertindak bagi pihaknya untuk tugas tertentu sebagai balasan fee.",
+use:"Operasi takaful, mandat pelaburan, pembiayaan perdagangan, pengurusan dana.",
+issue:"Ejen (operator takaful) tidak boleh simpan lebihan pelaburan sebagai untung — lebihan milik peserta."},
+{id:"kafalah",name:"Kafalah",emoji:"🛡️",grad:"linear-gradient(135deg,#475569,#334155)",border:"rgba(71,85,105,.5)",bg:"rgba(71,85,105,.13)",
+def:"Kontrak jaminan — penjamin (kafil) berjanji melangsaikan liabiliti penghutang prinsipal jika mereka gagal bayar.",
+use:"Jaminan bank, bon pelaksanaan, jaminan pembiayaan perdagangan.",
+issue:"Ulama berbeza pendapat tentang mengenakan fee untuk kafalah. Ramai menganggap fee untuk risiko tidak dibenarkan."},
+{id:"rahn",name:"Rahn",emoji:"💎",grad:"linear-gradient(135deg,#ca8a04,#b45309)",border:"rgba(202,138,4,.5)",bg:"rgba(202,138,4,.13)",
+def:"Kontrak gadaian / cagaran — aset dipegang oleh pemiutang sebagai sekuriti untuk obligasi hutang.",
+use:"Pajak gadai Islam (Ar-Rahnu), cagaran untuk pembiayaan, produk berasaskan emas.",
+issue:"Pemegang gadaian TIDAK boleh guna aset yang digadai tanpa izin. Fee simpanan boleh tapi tidak boleh berstruktur sebagai faedah tersirat."},
+{id:"takaful",name:"Takaful",emoji:"🤲",grad:"linear-gradient(135deg,#16a34a,#059669)",border:"rgba(22,163,74,.5)",bg:"rgba(22,163,74,.13)",
+def:"Insurans mutual Islam — peserta saling menjamin antara satu sama lain terhadap kerugian melalui kumpulan caruman tabarru' (derma).",
+use:"Takaful keluarga (hayat), takaful am, takaful motor — menggantikan insurans konvensional.",
+issue:"Mesti menghapuskan gharar, maisir dan riba. Caruman adalah tabarru'. Lebihan pengunderaitan milik peserta."},
+{id:"tabarru",name:"Tabarru'",emoji:"🎁",grad:"linear-gradient(135deg,#be185d,#e11d48)",border:"rgba(190,24,93,.5)",bg:"rgba(190,24,93,.13)",
+def:"Derma sukarela sehala yang dibuat tanpa mengharapkan pulangan — asas kolam risiko takaful.",
+use:"Elemen teras caruman takaful. Juga digunakan dalam qard hasan dan struktur waqf.",
+issue:"Setelah dibuat, tabarru' TIDAK boleh ditarik balik. Bahagian tabarru' yang sudah diderma tidak boleh dituntut semula jika peserta tarik diri."},
+{id:"qard_hasan",name:"Qard Hasan",emoji:"💚",grad:"linear-gradient(135deg,#65a30d,#16a34a)",border:"rgba(101,163,13,.5)",bg:"rgba(101,163,13,.13)",
+def:"Pinjaman kebajikan di mana pemberi pinjaman memberi dana tanpa faedah, dan hanya prinsipal yang perlu dibayar balik.",
+use:"Pembiayaan defisit takaful oleh operator, kewangan mikro, pinjaman kecemasan kakitangan bank Islam.",
+issue:"Sebarang faedah pra-persetujuan menjadikannya riba. Peminjam boleh beri hadiah secara sukarela, tapi ini TIDAK boleh dijadikan syarat pinjaman."},
+];
+const C=Object.fromEntries(CONTRACTS.map(c=>[c.id,c]));
+
+const SCENARIOS=[
+{id:1,cat:"murabahah",q:"Ali nak beli kereta RM80,000 tapi tak cukup duit. Maybank Islamic beli kereta tu, pastu jual balik kepada Ali pada harga RM92,000 (kos + 15% untung), boleh bayar ansuran 5 tahun. Margin untung dedah dari awal.",correct:"murabahah",opts:["murabahah","tawarruq","ijarah","musharakah"],why:"Murabahah klasik — bank beli aset (kereta), jual semula kepada pelanggan pada harga kos-tambah-untung yang didedahkan atas bayaran tertangguh. Tiga ciri utama: bank beli dulu, markup diketahui, jualan tertangguh.",wrong:{tawarruq:"Tawarruq melibatkan penjualan komoditi kepada pihak ketiga untuk mendapat tunai. Di sini tiada liquidasi tunai — Ali terima kereta, bukan wang.",ijarah:"Ijarah adalah pajakan — Ali tidak memiliki kereta semasa tempoh pembiayaan. Di sini hak milik dipindah masa kontrak, jadi ini jualan bukan pajakan.",musharakah:"Musharakah adalah usaha sama/perkongsian. Tiada pemilikan bersama atau struktur kongsi untung-rugi di sini."}},
+{id:2,cat:"murabahah",q:"Siti perlukan RM200,000 untuk beli pelayan komputer bagi perniagaannya. CIMB Islamic tawar beli pelayan dari pembekal dan jual semula kepada Siti pada harga RM230,000, bayar dalam 3 tahun. Bank dedahkan ia bayar RM200,000 dan untung RM30,000.",correct:"murabahah",opts:["murabahah","ijarah","mudarabah","kafalah"],why:"Murabahah — bank beli aset spesifik (pelayan) dan jual pada kos tambah untung yang didedahkan. Pelanggan bayar ansuran tertangguh. Ini padanan tepat struktur Murabahah untuk pembiayaan aset perdagangan.",wrong:{ijarah:"Ijarah bermakna Siti menyewa pelayan, bukan memilikinya. Pemindahan hak milik berlaku segera atas jualan — Ijarah tidak terpakai.",mudarabah:"Mudarabah adalah perkongsian pelaburan berkongsi-untung. Bank tidak melabur dalam perniagaan Siti — ia hanya menjual aset.",kafalah:"Kafalah adalah kontrak jaminan. Tiada jaminan yang terlibat dalam senario pembiayaan aset ini."}},
+{id:3,cat:"tawarruq",q:"Ahmad perlukan RM50,000 tunai untuk modal kerja. Bank beli komoditi minyak sawit bagi pihak Ahmad, jual kepadanya dengan bayaran tertangguh RM55,000, kemudian susun agar komoditi dijual kepada broker pihak ketiga untuk RM50,000 tunai yang masuk ke akaun Ahmad.",correct:"tawarruq",opts:["tawarruq","murabahah","rahn","qard_hasan"],why:"Inilah Tawarruq (Komoditi Murabahah). Tidak seperti Murabahah biasa, pelanggan tidak simpan aset — komoditi terus dijual kepada pihak ketiga untuk menjana tunai. Struktur tiga pihak (bank → pelanggan → pihak ketiga) adalah ciri khas Tawarruq.",wrong:{murabahah:"Dalam Murabahah, pelanggan simpan aset yang dibeli. Di sini Ahmad tidak simpan minyak sawit — dia jualnya untuk tunai. Langkah tambahan itulah yang menjadikannya Tawarruq.",rahn:"Rahn adalah gadaian/cagaran — tiada gadaian aset sebagai tujuan utama di sini.",qard_hasan:"Qard Hasan adalah pinjaman kebajikan tanpa untung. Di sini bank earn margin RM5,000 — ia tidak boleh jadi Qard Hasan."}},
+{id:4,cat:"tawarruq",q:"Rina ada kad kredit Islam. Setiap bulan baki belian diselesaikan melalui susunan komoditi di mana logam diperdagangkan untuk memberi kemudahan kredit berputar pada kadar untung yang didedahkan.",correct:"tawarruq",opts:["tawarruq","murabahah","wakalah","musharakah"],why:"Kad kredit Islam biasanya guna Tawarruq untuk menjana kredit tunai asas. Urutan dagangan komoditi menukar jualan kepada kecairan, membolehkan kredit berputar — sebab itulah Tawarruq digunakan meluas untuk kad kredit dan pembiayaan peribadi.",wrong:{murabahah:"Murabahah membiayai aset spesifik. Kemudahan kad kredit berputar tidak melibatkan jualan aset spesifik kepada pelanggan.",wakalah:"Wakalah adalah kontrak agensi. Mekanisme pembiayaan teras di sini adalah Tawarruq.",musharakah:"Musharakah adalah perkongsian ekuiti bersama. Kemudahan kad kredit tidak mempunyai elemen perkongsian ekuiti."}},
+{id:5,cat:"ijarah",q:"Megah Sdn Bhd perlukan peralatan pejabat tapi nak simpan tunai. Bank Islam beli mesin fotostat dan sewakan kepada Megah RM2,000/bulan selama 3 tahun. Pada akhir pajakan, peralatan dipulangkan kepada bank.",correct:"ijarah",opts:["ijarah","murabahah","aitab","musharakah"],why:"Ijarah tulen — bank memiliki dan menyewakan aset, pelanggan bayar sewa untuk usufruct (hak guna). Tiada pemindahan hak milik pada akhir membezakannya dari AITAB. Bank menanggung risiko pemilikan sepanjang masa.",wrong:{murabahah:"Murabahah adalah kontrak jualan — hak milik dipindah kepada pelanggan. Di sini Megah tidak pernah memiliki peralatan; mereka hanya menyewanya.",aitab:"AITAB berakhir dengan jualan yang memindahkan hak milik. Di sini peralatan dipulangkan — tiada jualan pada akhir, jadi ia Ijarah tulen.",musharakah:"Musharakah memerlukan sumbangan modal bersama dan perkongsian untung-rugi. Ini adalah susunan sewa mudah."}},
+{id:6,cat:"ijarah",q:"Dr Lim sewa ruang pejabat dari AmBank Islamic. Bank memiliki bangunan dan mengenakan sewa RM5,000/bulan. Kos penyelenggaraan struktur bangunan adalah tanggungjawab bank sebagai pemilik.",correct:"ijarah",opts:["ijarah","aitab","murabahah","rahn"],why:"Ijarah hartanah — bank menyewakan harta yang dimilikinya. Prinsip Shariah utama: pemberi sewa (bank) mesti menanggung kos pemilikan seperti penyelenggaraan struktur, bukan penyewa.",wrong:{aitab:"AITAB adalah hire-purchase berakhir dengan jualan. Dr Lim menyewa tanpa pilihan beli — ini Ijarah terus.",murabahah:"Murabahah adalah jualan pada kos-tambah-untung. Dr Lim bayar sewa, bukan membeli hartanah.",rahn:"Rahn adalah gadaian/cagaran. Tiada yang digadaikan — ini hubungan tuan tanah-penyewa."}},
+{id:7,cat:"aitab",q:"Hafiz beli Proton X70 melalui skim hire-purchase Islam Bank Rakyat. Dia bayar ansuran bulanan 7 tahun. Setelah semua ansuran dijelaskan, satu perjanjian jualan berasingan memindahkan hak milik kereta kepada Hafiz.",correct:"aitab",opts:["aitab","ijarah","murabahah","mudarabah"],why:"AITAB (Al-Ijarah Thumma Al-Bay') — hire-purchase Islam klasik. Fasa 1: Ijarah (pajakan dengan ansuran). Fasa 2, selepas bayaran penuh: Bay' (jualan) berasingan memindahkan hak milik. Ia mencerminkan HP konvensional tetapi membahagikannya kepada dua kontrak Shariah yang berbeza.",wrong:{ijarah:"Ijarah tulen tidak ada pemindahan hak milik — aset dipulangkan ke bank. AITAB tambah kontrak jualan akhir untuk pindah hak milik.",murabahah:"Dalam Murabahah, hak milik dipindah segera semasa kontrak ditandatangani. Dalam AITAB, pelanggan hanya jadi pemilik setelah semua ansuran dibayar.",mudarabah:"Mudarabah adalah perkongsian untung modal-buruh. Hire-purchase kereta adalah susunan pajakan kewangan — langsung berbeza."}},
+{id:8,cat:"aitab",q:"Puan Zura biayai sebuah motosikal. Bank kekal sebagai pemilik berdaftar semasa tempoh pembayaran. Jika dia gagal bayar, bank boleh merampas. Setelah bayaran akhir, perjanjian jualan ditandatangani dan motosikal dipindahkan kepadanya.",correct:"aitab",opts:["aitab","ijarah","rahn","kafalah"],why:"AITAB — bank kekal pemilikan undang-undang (seperti pemberi sewa) semasa fasa pajakan, yang memberikan sekuriti terbina dalam. Jualan akhir yang sukarela melengkapkan transaksi.",wrong:{ijarah:"Ijarah tulen berakhir dengan aset dipulangkan. Di sini ada jualan yang ditentukan pada akhir — ciri penentu AITAB berbanding Ijarah.",rahn:"Rahn adalah gadaian aset yang sudah dimiliki sebagai cagaran. Di sini bank memiliki motosikal sepanjang pajakan.",kafalah:"Kafalah adalah jaminan oleh pihak ketiga. Tiada susunan jaminan yang dinyatakan di sini."}},
+{id:9,cat:"mudarabah",q:"Encik Farid deposit RM100,000 ke dalam akaun pelaburan Islam. Bank laburkan wang dalam usaha patuh Shariah dan kongsi 70% keuntungan dengan Farid. Jika ada kerugian (bukan disebabkan kecuaian), Farid tanggung kerugian atas modalnya.",correct:"mudarabah",opts:["mudarabah","musharakah","wakalah","tabarru"],why:"Mudarabah klasik — Farid adalah rab al-mal (penyedia modal) dan bank adalah mudarib (usahawan/pengurus). Untung dikongsi 70:30; kerugian modal ditanggung Farid. Bank kehilangan masa/usahanya jika ada kerugian — bukan wangnya sendiri.",wrong:{musharakah:"Dalam Musharakah, kedua-dua pihak menyumbang modal dan kongsi kerugian secara berkadar. Di sini hanya Farid sediakan modal.",wakalah:"Wakalah adalah agensi untuk fee tetap. Ejen Wakalah tidak kongsi untung atau rugi — ia dapat fee tetap.",tabarru:"Tabarru' adalah derma sukarela. Farid melabur untuk pulangan, bukan mendermakan — Tabarru' tidak berkenaan."}},
+{id:10,cat:"mudarabah",q:"Dana modal teroka Islam kumpul wang dari pelabur. Pengurus dana laburkan dalam syarikat permulaan dan kongsi keuntungan dengan pelabur pada nisbah 60:40. Jika portfolio rugi kerana keadaan pasaran, pelabur tanggung kerugian modal manakala pengurus kehilangan masanya.",correct:"mudarabah",opts:["mudarabah","musharakah","murabahah","wakalah"],why:"Struktur dana Mudarabah — pelabur adalah rab al-mal, pengurus dana adalah mudarib. Kongsi untung dipersetujui; kerugian modal dari risiko pasaran ditanggung pelabur. Kerugian pengurus adalah usahanya yang tidak diberi pampasan.",wrong:{musharakah:"Musharakah memerlukan pengurus juga sumbang modal. Di sini pengurus hanya sumbang kepakaran — tiada modal — menjadikannya Mudarabah.",murabahah:"Murabahah adalah kontrak jualan untuk pembiayaan. Dana teroka adalah kenderaan pelaburan — tiada jualan aset.",wakalah:"Ejen Wakalah earn fee tetap dan tidak terdedah kepada kongsi untung atau kerugian modal. Struktur ini berkongsi untung — Mudarabah."}},
+{id:11,cat:"musharakah",q:"Bank Muamalat dan Syarikat Bina melabur bersama dalam projek pembinaan. Bank sumbang RM3J dan syarikat RM1J. Untung dikongsi 50:50 tetapi kerugian diperuntukkan 75% (bank) dan 25% (syarikat) mengikut nisbah modal.",correct:"musharakah",opts:["musharakah","mudarabah","ijarah","tawarruq"],why:"Musharakah — kedua-dua pihak sumbang modal. Nisbah untung (50:50) boleh berbeza dari nisbah modal mengikut persetujuan, tetapi kerugian MESTI ikut nisbah modal (75:25). Struktur usaha sama ini adalah intipati Musharakah.",wrong:{mudarabah:"Dalam Mudarabah hanya satu pihak sediakan modal. Di sini bank DAN syarikat melabur modal — yang menjadikannya Musharakah.",ijarah:"Ijarah adalah pajakan. Tiada susunan pajakan — kedua-dua pihak adalah pelabur bersama.",tawarruq:"Tawarruq adalah alat pembiayaan tunai berasaskan komoditi. Ini adalah perkongsian pelaburan ekuiti — langsung berbeza."}},
+{id:12,cat:"musharakah",q:"Razif dan bank beli rumah bersama di bawah Musharakah Mutanaqisah. Awalnya kedua-duanya ada saham (60% bank, 40% Razif). Setiap bulan Razif beli lebih saham bank. Sewa dibayar atas saham bank yang tinggal sehingga Razif miliki 100%.",correct:"musharakah",opts:["musharakah","murabahah","aitab","ijarah"],why:"Musharakah Mutanaqisah (Musharakah Menurun) — struktur pembiayaan rumah moden. Kedua-dua pihak ko-miliki; pelanggan secara beransur beli saham bank sambil bayar sewa atas bahagian bank. Ia mengelak untung tetap atas pinjaman sambil menggunakan pemilikan bersama yang tulen.",wrong:{murabahah:"Murabahah adalah jualan sekali gus keseluruhan aset. Di sini kedua-duanya benar-benar ko-miliki hartanah — bank adalah pemilik bersama, bukan penjual.",aitab:"AITAB tidak melibatkan pemilikan bersama. Bank adalah pemilik tunggal semasa fasa pajakan dalam AITAB.",ijarah:"Ijarah tulen tiada kepentingan ekuiti untuk pelanggan. Di sini Razif adalah pemilik separa dari hari pertama — itu Musharakah."}},
+{id:13,cat:"wakalah",q:"Syarikat takaful (operator) urus dana takaful bagi pihak peserta. Peserta caruma ke dana risiko; operator laburkannya dan uruskan tuntutan. Operator dapat fee pengurusan (fee wakalah) tanpa mengira prestasi dana.",correct:"wakalah",opts:["wakalah","mudarabah","takaful","kafalah"],why:"Model Wakalah untuk operasi takaful — operator bertindak sebagai ejen (wakil) untuk peserta (muwakkil). Ejen earn fee pra-dipersetujui atas perkhidmatan yang diberikan. Ini berbeza dari model takaful Mudarabah di mana operator kongsi untung pelaburan.",wrong:{mudarabah:"Dalam model takaful Mudarabah, operator kongsi untung pelaburan, bukan hanya fee. Di sini operator earn fee tetap — itu Wakalah.",takaful:"Takaful menerangkan konsep insurans mutual keseluruhan. Wakalah adalah kontrak khusus yang mengawal hubungan operator-peserta.",kafalah:"Kafalah adalah jaminan. Operator di sini adalah ejen yang menguruskan dana — bukan penjamin."}},
+{id:14,cat:"wakalah",q:"CIMB Islamic lantik Amanahraya sebagai ejennya untuk mengurus dana amanah saham patuh Shariah atas fee 1.5% setahun. Amanahraya buat keputusan pelaburan bagi pihak pelanggan CIMB.",correct:"wakalah",opts:["wakalah","mudarabah","musharakah","murabahah"],why:"Wakalah — kontrak agensi di mana Amanahraya bertindak sebagai ejen yang dilantik untuk mengurus aset bagi pihak pelanggan CIMB. Fee tahunan tetap (1.5%) adalah fee wakalah — bukan kongsi untung, yang mengesahkan Wakalah berbanding Mudarabah.",wrong:{mudarabah:"Pengurus dana Mudarabah earn bahagian untung, bukan fee tetap. Memandangkan Amanahraya earn 1.5% setahun tanpa mengira prestasi, ia Wakalah.",musharakah:"Musharakah memerlukan sumbangan modal dari kedua-dua pihak. Amanahraya hanya menyumbang kepakaran pengurusan — tiada pelaburan bersama.",murabahah:"Murabahah adalah jualan aset dengan markup untung. Pengurusan dana adalah perkhidmatan berterusan, bukan dagangan aset sekali gus."}},
+{id:15,cat:"kafalah",q:"Sebuah syarikat pembinaan tenda untuk projek kerajaan. Kerajaan minta bon pelaksanaan. Bank Islam keluarkan jaminan RM500,000 — berjanji bayar kepada kerajaan jika kontraktor gagal menyiapkan projek.",correct:"kafalah",opts:["kafalah","rahn","murabahah","wakalah"],why:"Kafalah — bank bertindak sebagai penjamin (kafil), berjanji membayar pihak ketiga (kerajaan) jika prinsipal (kontraktor) gagal memenuhi kontrak. Jaminan bank dan bon pelaksanaan adalah aplikasi klasik Kafalah.",wrong:{rahn:"Rahn melibatkan penggadaian aset sebagai cagaran. Di sini bank tidak memegang cagaran — ia menjamin pelaksanaan.",murabahah:"Murabahah adalah jualan aset. Tiada transaksi jualan di sini — hanya obligasi jaminan kontingen.",wakalah:"Wakalah adalah agensi untuk tugas. Bank bukan bertindak sebagai ejen kontraktor — ia berdiri sebagai penjamin."}},
+{id:16,cat:"rahn",q:"Puan Haslina bawa barang kemas emasnya ke Ar-Rahnu (pajak gadai Islam). Dia gadaikan barang kemas sebagai cagaran dan terima RM3,000 tunai. Dia bayar fee penjagaan RM30/bulan. Dia mesti tebus emas dalam 6 bulan.",correct:"rahn",opts:["rahn","murabahah","ijarah","qard_hasan"],why:"Rahn — pajak gadai Islam. Emas digadaikan (marhun) sebagai sekuriti untuk pinjaman. Fee penjagaan (ujrah) adalah untuk pajak gadai menyimpan emas — ia BUKAN faedah atas pinjaman. Pinjaman itu sendiri adalah Qard Hasan; fee adalah untuk penjagaan, menjadikan ini struktur Rahn+Qard.",wrong:{murabahah:"Murabahah melibatkan penjualan aset pada kos tambah untung. Puan Haslina tidak menjual emasnya — dia menggadaikannya dan harap mendapatnya balik.",ijarah:"Ijarah adalah pajakan usufruct. Pajak gadai tidak menggunakan emas dan mengenakan sewa — fee adalah untuk menyimpan item yang digadai.",qard_hasan:"Qard Hasan sahaja bermakna pinjaman tanpa faedah tanpa syarat atau fee. Di sini fee penjagaan adalah sebahagian dari susunan — ia Rahn menyokong Qard."}},
+{id:17,cat:"takaful",q:"Sekumpulan 500 peserta masing-masing derma RM1,200 setahun ke dana risiko mutual. Jika mana-mana rumah peserta terbakar, mereka terima pampasan dari dana. Lebihan pada akhir tahun dikembalikan kepada peserta.",correct:"takaful",opts:["takaful","wakalah","mudarabah","tabarru"],why:"Takaful — insurans mutual Islam. Peserta saling menjamin antara satu sama lain melalui caruman tabarru'. Lebihan yang dikembalikan kepada peserta mengesahkan ini adalah susunan mutual yang tulen, bukan keuntungan untuk penanggung insurans. Inilah definisi Takaful.",wrong:{wakalah:"Wakalah adalah model operasi dalam takaful. Tetapi Wakalah sahaja menerangkan hubungan ejen-prinsipal — sistem insurans mutual penuh adalah Takaful.",mudarabah:"Mudarabah menerangkan perkongsian pelaburan. 500 peserta mengumpul risiko, bukan melabur modal untuk untung. Mekanismenya adalah jaminan mutual — Takaful.",tabarru:"Tabarru' adalah elemen derma individu dalam Takaful. Sistem kolektif dengan pengurusan tuntutan dan kongsi lebihan adalah lebih luas — ia Takaful."}},
+{id:18,cat:"takaful",q:"Pelan Takaful Keluarga: peserta bayar caruman bulanan ke dana risiko dan akaun pelaburan. Apabila mati atau penyakit kritikal, keluarga peserta terima jumlah sekaligus dari dana risiko. Akaun pelaburan berkembang dari masa ke masa.",correct:"takaful",opts:["takaful","mudarabah","murabahah","wakalah"],why:"Takaful Keluarga (bersamaan insurans hayat) — caruman peserta dibahagi antara tabarru' (dana risiko untuk tuntutan) dan akaun simpanan/pelaburan peribadi. Gabungan perlindungan mutual dengan simpanan adalah ciri khas Takaful Keluarga.",wrong:{mudarabah:"Walaupun Mudarabah mungkin digunakan untuk bahagian pelaburan caruman, produk keseluruhan — perlindungan risiko mutual + simpanan — adalah Takaful Keluarga.",murabahah:"Murabahah adalah kontrak pembiayaan perdagangan/jualan. Perlindungan hayat dengan simpanan tidak ada elemen jualan aset.",wakalah:"Wakalah menerangkan cara operator takaful mengurus dana. Produk itu sendiri — perlindungan hayat mutual — adalah Takaful Keluarga."}},
+{id:19,cat:"tabarru",q:"Apabila menyertai skim takaful, setiap peserta tandatangan borang bersetuju menderma sebahagian caruman mereka untuk membantu rakan peserta yang mengalami kerugian. Derma ini tidak boleh ditarik balik dan dibuat dengan ikhlas untuk bantuan bersama.",correct:"tabarru",opts:["tabarru","takaful","qard_hasan","wakalah"],why:"Tabarru' — derma sukarela tidak boleh ditarik balik yang membentuk asas undang-undang dan Shariah kolam risiko takaful. Tanpa Tabarru', caruman takaful akan menyerupai premium konvensional, mewujudkan gharar dan maisir yang dilarang.",wrong:{takaful:"Takaful adalah sistem insurans mutual keseluruhan. Tabarru' adalah khusus surat ikatan derma individu — elemen kontraktual spesifik yang dinyatakan di sini.",qard_hasan:"Qard Hasan adalah pinjaman kebajikan — jumlah akan dibayar balik. Tabarru' adalah derma — setelah diberikan, tidak boleh dituntut semula. Berbeza dalam sifat.",wakalah:"Wakalah adalah hubungan agensi antara operator dan peserta. Elemen derma — peserta mendermakan kepada satu sama lain — adalah Tabarru'."}},
+{id:20,cat:"qard_hasan",q:"Dana takaful alami defisit akibat tuntutan besar dalam tahun buruk. Operator takaful beri pinjaman tanpa faedah RM500,000 kepada dana untuk tampung kekurangan. Peserta akan bayar balik pinjaman ini dari caruman masa hadapan tanpa caj tambahan.",correct:"qard_hasan",opts:["qard_hasan","murabahah","kafalah","mudarabah"],why:"Qard Hasan — apabila dana takaful mengalami defisit, operator dikehendaki oleh Shariah untuk menyuntik pinjaman tanpa faedah agar dana kekal solven. Ini menghalang peserta dari ditinggalkan. Pinjaman dibayar balik dari lebihan masa hadapan — tiada untung untuk pemberi pinjaman.",wrong:{murabahah:"Murabahah melibatkan penjualan aset pada untung. Tiada jualan aset di sini — operator meminjamkan tunai tanpa motif keuntungan.",kafalah:"Kafalah adalah jaminan untuk membayar hutang pihak ketiga. Operator di sini secara langsung meminjamkan wang kepada dana — bukan menjamin.",mudarabah:"Mudarabah adalah pelaburan untuk kongsi untung. Suntikan operator di sini tidak earn apa-apa — ia adalah pinjaman kebajikan tulen, Qard Hasan."}},
+];
+
+const BADGES=[
+{id:"murabahah_master",name:"Murabahah Master",emoji:"🏷️",desc:"Betul 2 soalan Murabahah",cats:["murabahah"],needed:2},
+{id:"takaful_hero",name:"Takaful Hero",emoji:"🤲",desc:"Betul soalan Takaful & Tabarru'",cats:["takaful","tabarru"],needed:2},
+{id:"shariah_detective",name:"Shariah Detective",emoji:"🔍",desc:"Capai 100+ mata",score:100},
+{id:"contract_genius",name:"Contract Genius",emoji:"🧠",desc:"Capai 150+ mata",score:150},
+{id:"ijarah_expert",name:"Ijarah Expert",emoji:"🔑",desc:"Betul soalan Ijarah & AITAB",cats:["ijarah","aitab"],needed:2},
+{id:"partnership_pro",name:"Partnership Pro",emoji:"🤝",desc:"Betul Mudarabah & Musharakah",cats:["mudarabah","musharakah"],needed:2},
+];
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function CMod({c,onClose}){
+  return(
+    <div className="mo" onClick={onClose}>
+      <div className="mc" onClick={e=>e.stopPropagation()}>
+        <div style={{background:c.grad,padding:"20px 18px 16px"}}>
+          <button onClick={onClose} style={{float:"right",background:"rgba(255,255,255,.25)",border:"none",borderRadius:"50%",width:28,height:28,cursor:"pointer",color:"#fff",fontSize:14,lineHeight:"28px",textAlign:"center"}}>✕</button>
+          <div style={{fontSize:42,marginBottom:6}}>{c.emoji}</div>
+          <h3 style={{fontFamily:"'Outfit',sans-serif",fontSize:22,fontWeight:900,color:"#fff",margin:0}}>{c.name}</h3>
+          <span style={{color:"rgba(255,255,255,.6)",fontSize:10,letterSpacing:".14em",textTransform:"uppercase",fontWeight:700}}>Kontrak Shariah</span>
+        </div>
+        <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:13}}>
+          <div>
+            <p style={{color:"#34d399",fontSize:10,fontWeight:700,letterSpacing:".14em",textTransform:"uppercase",marginBottom:5}}>📘 Definisi</p>
+            <p style={{color:"#cbd5e1",fontSize:13,lineHeight:1.75,margin:0}}>{c.def}</p>
+          </div>
+          <hr style={{border:"none",borderTop:"1px solid rgba(255,255,255,.08)"}}/>
+          <div>
+            <p style={{color:"#fbbf24",fontSize:10,fontWeight:700,letterSpacing:".14em",textTransform:"uppercase",marginBottom:5}}>🏦 Kegunaan Biasa</p>
+            <p style={{color:"#cbd5e1",fontSize:13,lineHeight:1.75,margin:0}}>{c.use}</p>
+          </div>
+          <hr style={{border:"none",borderTop:"1px solid rgba(255,255,255,.08)"}}/>
+          <div style={{background:"rgba(239,68,68,.1)",border:"1px solid rgba(239,68,68,.3)",borderRadius:13,padding:13}}>
+            <p style={{color:"#f87171",fontSize:10,fontWeight:700,letterSpacing:".14em",textTransform:"uppercase",marginBottom:5}}>⚠️ Isu Shariah Utama</p>
+            <p style={{color:"#fca5a5",fontSize:13,lineHeight:1.75,margin:0}}>{c.issue}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Home({onGame,onLearn}){
+  return(
+    <div className="sc" style={{background:"linear-gradient(160deg,#020c1b 0%,#0a1f3c 55%,#020c1b 100%)",minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px",overflow:"hidden",position:"relative"}}>
+      <div style={{position:"absolute",top:"-70px",left:"-70px",width:280,height:280,borderRadius:"50%",background:"radial-gradient(circle,rgba(16,185,129,.14),transparent 70%)",pointerEvents:"none"}}/>
+      <div style={{position:"absolute",bottom:"-50px",right:"-50px",width:250,height:250,borderRadius:"50%",background:"radial-gradient(circle,rgba(245,158,11,.1),transparent 70%)",pointerEvents:"none"}}/>
+      <div style={{position:"absolute",inset:0,backgroundImage:"repeating-linear-gradient(45deg,rgba(16,185,129,.035) 0,rgba(16,185,129,.035) 1px,transparent 0,transparent 50%)",backgroundSize:"28px 28px",pointerEvents:"none"}}/>
+      <div className="stagger" style={{position:"relative",zIndex:1,textAlign:"center",width:"100%",maxWidth:360}}>
+        <div className="fl" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:86,height:86,borderRadius:24,background:"linear-gradient(135deg,#059669,#0d9488)",marginBottom:16,boxShadow:"0 12px 38px rgba(5,150,105,.44)"}}>
+          <span style={{fontSize:48}}>🌙</span>
+        </div>
+        <h1 style={{fontFamily:"'Outfit',sans-serif",fontSize:48,fontWeight:900,color:"#fff",lineHeight:1,margin:"0 0 6px"}}>Smart<span style={{color:"#34d399"}}>Aqad</span></h1>
+        <p style={{color:"#fbbf24",fontWeight:700,fontSize:11,letterSpacing:".18em",textTransform:"uppercase",margin:"0 0 28px"}}>Islamic Finance Contract Matcher</p>
+        <div style={{display:"flex",justifyContent:"center",gap:26,marginBottom:34}}>
+          {[["20","Senario"],["12","Kontrak"],["6","Lencana"]].map(([n,l])=>(
+            <div key={l} style={{textAlign:"center"}}>
+              <p style={{fontFamily:"'Outfit',sans-serif",fontSize:24,fontWeight:900,color:"#34d399",margin:0}}>{n}</p>
+              <p style={{fontSize:11,color:"rgba(255,255,255,.4)",margin:0,fontWeight:600}}>{l}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:11}}>
+          <button className="btn-p" onClick={onGame}>🎮  Mula Permainan</button>
+          <button className="btn-o" onClick={onLearn}>📚  Belajar Kontrak</button>
+        </div>
+        <p style={{marginTop:24,color:"rgba(255,255,255,.2)",fontSize:11,fontWeight:500}}>Direka untuk Pelajar Perbankan Islam & Takaful</p>
+      </div>
+    </div>
+  );
+}
+
+function Learn({onBack}){
+  const [active,setActive]=useState(null);
+  return(
+    <div className="sc" style={{background:"linear-gradient(160deg,#020c1b,#0a1f3c)",minHeight:"100vh"}}>
+      <div className="stk" style={{padding:"12px 15px",display:"flex",alignItems:"center",gap:11}}>
+        <button onClick={onBack} style={{width:35,height:35,borderRadius:"50%",border:"1px solid rgba(255,255,255,.14)",background:"rgba(255,255,255,.06)",cursor:"pointer",color:"#fff",fontSize:16}}>←</button>
+        <div>
+          <h2 style={{fontFamily:"'Outfit',sans-serif",color:"#fff",fontWeight:900,fontSize:17,margin:0}}>Belajar Kontrak</h2>
+          <p style={{color:"rgba(255,255,255,.36)",fontSize:11,margin:0}}>Ketik kad untuk terokai</p>
+        </div>
+      </div>
+      <div style={{padding:"13px",display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,paddingBottom:30}}>
+        {CONTRACTS.map((c,i)=>(
+          <button key={c.id} className="cmini au" onClick={()=>setActive(c)}
+            style={{animationDelay:`${i*.04}s`,opacity:0,background:c.bg,borderColor:c.border}}>
+            <span style={{fontSize:34,display:"block",marginBottom:7}}>{c.emoji}</span>
+            <p style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,color:"#f1f5f9",fontSize:13,margin:"0 0 4px"}}>{c.name}</p>
+            <p style={{color:"rgba(255,255,255,.4)",fontSize:11,lineHeight:1.5,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"}}>{c.def.substring(0,60)}…</p>
+          </button>
+        ))}
+      </div>
+      {active&&<CMod c={active} onClose={()=>setActive(null)}/>}
+    </div>
+  );
+}
+
+function Game({onFinish}){
+  const [scenarios]=useState(()=>shuffle(SCENARIOS));
+  const [idx,setIdx]=useState(0);
+  const [picked,setPicked]=useState(null);
+  const [done,setDone]=useState(false);
+  const [score,setScore]=useState(0);
+  const [results,setResults]=useState([]);
+  const [badges,setBadges]=useState([]);
+  const [toast,setToast]=useState(null);
+  const [opts,setOpts]=useState([]);
+  const s=scenarios[idx];
+  const isLast=idx===scenarios.length-1;
+  useEffect(()=>{if(s)setOpts(shuffle(s.opts));},[idx]);
+  const pick=(ans)=>{
+    if(done)return;
+    setPicked(ans);setDone(true);
+    const ok=ans===s.correct;
+    const ns=ok?score+10:score;
+    setScore(ns);
+    const nr=[...results,{s,picked:ans,ok}];
+    setResults(nr);
+    const nb=[...badges];
+    BADGES.forEach(b=>{
+      if(nb.includes(b.id))return;
+      if(b.score&&ns>=b.score){nb.push(b.id);setToast(b);setTimeout(()=>setToast(null),3200);}
+      if(b.cats){const cnt=nr.filter(r=>r.ok&&b.cats.includes(r.s.cat)).length;if(cnt>=b.needed){nb.push(b.id);setToast(b);setTimeout(()=>setToast(null),3200);}}
+    });
+    setBadges(nb);
+  };
+  const next=()=>{
+    if(isLast){onFinish({score,results,badges,total:scenarios.length});return;}
+    setIdx(i=>i+1);setPicked(null);setDone(false);
+  };
+  const prog=(idx/scenarios.length)*100;
+  const ct=C[s.cat];
+  return(
+    <div className="sc" style={{background:"linear-gradient(160deg,#020c1b,#0a1f3c)",minHeight:"100vh",paddingBottom:30}}>
+      <div className="stk" style={{padding:"10px 15px"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:7}}>
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,color:"#34d399",fontSize:14}}>{idx+1}</span>
+            <span style={{color:"rgba(255,255,255,.3)",fontSize:11}}>/ {scenarios.length} senario</span>
+          </div>
+          <div style={{display:"inline-flex",alignItems:"center",gap:6,padding:"5px 12px",borderRadius:99,background:"rgba(217,119,6,.2)",border:"1px solid rgba(245,158,11,.4)"}}>
+            <span style={{fontSize:13}}>⭐</span>
+            <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,color:"#fbbf24",fontSize:13}}>{score} mata</span>
+          </div>
+        </div>
+        <div className="prog"><div className="pf" style={{width:`${prog}%`}}/></div>
+      </div>
+      <div style={{padding:"14px",display:"flex",flexDirection:"column",gap:12}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}} className="as">
+          <span style={{fontSize:22}}>{ct.emoji}</span>
+          <span style={{fontSize:10,fontWeight:700,letterSpacing:".13em",textTransform:"uppercase",padding:"3px 12px",borderRadius:99,border:`1px solid ${ct.border}`,background:ct.bg,color:"#e2e8f0"}}>{ct.name}</span>
+        </div>
+        <div className="card au" style={{padding:17}}>
+          <p style={{color:"#fbbf24",fontSize:10,fontWeight:700,letterSpacing:".14em",textTransform:"uppercase",marginBottom:8}}>📖 Senario</p>
+          <p style={{color:"#e2e8f0",lineHeight:1.8,fontSize:14,margin:0}}>{s.q}</p>
+        </div>
+        <p style={{color:"rgba(255,255,255,.36)",fontSize:10,fontWeight:700,letterSpacing:".14em",textTransform:"uppercase",margin:0}}>Kontrak Shariah yang manakah betul?</p>
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          {opts.map(opt=>{
+            const oc=C[opt];const isC=opt===s.correct;const isSel=opt===picked;
+            let cls="opt";
+            if(done){if(isC)cls+=" cor";else if(isSel)cls+=" wrg";else cls+=" dim";}
+            return(
+              <button key={opt} className={cls} disabled={done} onClick={()=>pick(opt)}>
+                <span style={{fontSize:21,flexShrink:0}}>{oc.emoji}</span>
+                <div style={{flex:1,minWidth:0}}>
+                  <p style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,margin:0}}>{oc.name}</p>
+                  <p style={{fontSize:11,opacity:.52,margin:"2px 0 0",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{oc.def.substring(0,46)}…</p>
+                </div>
+                {done&&isC&&<span style={{color:"#34d399",fontSize:17,flexShrink:0}}>✓</span>}
+                {done&&isSel&&!isC&&<span style={{color:"#f87171",fontSize:17,flexShrink:0}}>✗</span>}
+              </button>
+            );
+          })}
+        </div>
+        {done&&(
+          <div style={{display:"flex",flexDirection:"column",gap:11}}>
+            <div className={`exbox ${picked===s.correct?"cor-box":"wrg-box"}`}>
+              <p style={{fontSize:10,fontWeight:700,letterSpacing:".13em",textTransform:"uppercase",marginBottom:7,color:picked===s.correct?"#34d399":"#f87171"}}>{picked===s.correct?"✅ Betul! +10 Mata":"❌ Tidak Tepat"}</p>
+              <p style={{color:"#e2e8f0",fontSize:13,lineHeight:1.78,margin:0}}>{s.why}</p>
+            </div>
+            <div className="exbox neu-box">
+              <p style={{color:"rgba(255,255,255,.36)",fontSize:10,fontWeight:700,letterSpacing:".13em",textTransform:"uppercase",marginBottom:9}}>Kenapa pilihan lain kurang tepat:</p>
+              <div style={{display:"flex",flexDirection:"column",gap:9}}>
+                {s.opts.filter(o=>o!==s.correct).map(opt=>(
+                  <div key={opt} style={{display:"flex",gap:9}}>
+                    <span style={{fontSize:17,flexShrink:0,marginTop:1}}>{C[opt].emoji}</span>
+                    <div>
+                      <p style={{fontSize:11,fontWeight:700,color:"#fbbf24",margin:"0 0 2px"}}>{C[opt].name}</p>
+                      <p style={{fontSize:12,color:"rgba(255,255,255,.42)",lineHeight:1.65,margin:0}}>{s.wrong[opt]}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <button className="btn-p" onClick={next}>{isLast?"🏆 Lihat Keputusan":"Senario Seterusnya →"}</button>
+          </div>
+        )}
+      </div>
+      {toast&&(
+        <div className="toast">
+          <span style={{fontSize:22}}>{toast.emoji}</span>
+          <div>
+            <p style={{color:"#fbbf24",fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:12,margin:0}}>Lencana Baru! {toast.name}</p>
+            <p style={{color:"rgba(255,255,255,.6)",fontSize:10,margin:0}}>{toast.desc}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Result({data,onHome,onRestart}){
+  const {score,results,badges,total}=data;
+  const correct=results.filter(r=>r.ok).length;
+  const pct=Math.round((correct/total)*100);
+  const [tab,setTab]=useState("sum");
+  const rank=pct>=90?{label:"SmartAqad Master 🏆",grad:"linear-gradient(135deg,#b45309,#d97706)"}
+    :pct>=60?{label:"Pertengahan ⭐",grad:"linear-gradient(135deg,#059669,#0d9488)"}
+    :{label:"Pemula 📖",grad:"linear-gradient(135deg,#2563eb,#4f46e5)"};
+  const wCats={};
+  results.filter(r=>!r.ok).forEach(r=>{wCats[r.s.cat]=(wCats[r.s.cat]||0)+1;});
+  return(
+    <div className="sc" style={{background:"linear-gradient(160deg,#020c1b,#0a1f3c)",minHeight:"100vh",paddingBottom:30}}>
+      <div style={{background:rank.grad,padding:"34px 20px 26px",textAlign:"center"}}>
+        <div style={{fontSize:52,marginBottom:7}}>🎓</div>
+        <h2 style={{fontFamily:"'Outfit',sans-serif",fontSize:26,fontWeight:900,color:"#fff",margin:"0 0 4px"}}>{rank.label}</h2>
+        <p style={{color:"rgba(255,255,255,.6)",fontSize:12,marginBottom:18}}>Kuiz Selesai</p>
+        <div style={{display:"flex",justifyContent:"center",gap:26}}>
+          {[["⭐ "+score,"Mata"],[correct+"/"+total,"Betul"],[pct+"%","Skor"]].map(([v,l])=>(
+            <div key={l} style={{textAlign:"center"}}>
+              <p style={{fontFamily:"'Outfit',sans-serif",fontSize:24,fontWeight:900,color:"#fff",margin:0}}>{v}</p>
+              <p style={{color:"rgba(255,255,255,.5)",fontSize:10,textTransform:"uppercase",letterSpacing:".1em",margin:0}}>{l}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="stk tab-bar">
+        {[["sum","Ringkasan"],["rev","Ulasan Kelas"],["bdg","Lencana"]].map(([id,lbl])=>(
+          <button key={id} className={`tab ${tab===id?"act":""}`} onClick={()=>setTab(id)}>{lbl}</button>
+        ))}
+      </div>
+      <div style={{padding:"15px"}}>
+        {tab==="sum"&&(
+          <div style={{borderRadius:18,overflow:"hidden",border:"1px solid rgba(255,255,255,.08)"}}>
+            {results.map((r,i)=>(
+              <div key={i} style={{display:"flex",alignItems:"center",gap:9,padding:"10px 13px",borderBottom:"1px solid rgba(255,255,255,.05)",background:r.ok?"rgba(16,185,129,.07)":"rgba(239,68,68,.07)"}}>
+                <span style={{fontSize:13,color:r.ok?"#34d399":"#f87171",flexShrink:0}}>{r.ok?"✓":"✗"}</span>
+                <span style={{fontSize:18,flexShrink:0}}>{C[r.s.cat].emoji}</span>
+                <div style={{flex:1,minWidth:0}}>
+                  <p style={{fontSize:11,color:"rgba(255,255,255,.5)",fontWeight:700,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>S{i+1}: {C[r.s.cat].name}</p>
+                  {!r.ok&&<p style={{fontSize:10,color:"#f87171",margin:"1px 0 0"}}>Pilih: {C[r.picked].name}</p>}
+                </div>
+                {!r.ok&&<span style={{fontSize:10,color:"#34d399",flexShrink:0}}>✓ {C[r.s.correct].name}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+        {tab==="rev"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:13}}>
+            <div style={{borderRadius:17,padding:15,background:"rgba(16,185,129,.1)",border:"1px solid rgba(16,185,129,.3)"}}>
+              <p style={{color:"#34d399",fontWeight:700,fontSize:13,margin:"0 0 9px"}}>✅ Topik Kuat ({results.filter(r=>r.ok).length} betul)</p>
+              <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                {[...new Set(results.filter(r=>r.ok).map(r=>r.s.cat))].map(cat=>(
+                  <span key={cat} style={{padding:"4px 11px",borderRadius:99,background:"rgba(16,185,129,.2)",color:"#6ee7b7",fontSize:11,fontWeight:700,border:"1px solid rgba(16,185,129,.3)"}}>
+                    {C[cat].emoji} {C[cat].name}
+                  </span>
+                ))}
+              </div>
+            </div>
+            {Object.keys(wCats).length>0&&(
+              <div style={{borderRadius:17,padding:15,background:"rgba(239,68,68,.1)",border:"1px solid rgba(239,68,68,.3)"}}>
+                <p style={{color:"#f87171",fontWeight:700,fontSize:13,margin:"0 0 9px"}}>📚 Topik Perlu Dikaji Semula</p>
+                <div style={{display:"flex",flexDirection:"column",gap:9}}>
+                  {Object.entries(wCats).map(([cat,cnt])=>(
+                    <div key={cat} style={{display:"flex",alignItems:"center",gap:9}}>
+                      <span style={{fontSize:20}}>{C[cat].emoji}</span>
+                      <div>
+                        <p style={{fontSize:13,fontWeight:700,color:"#e2e8f0",margin:0}}>{C[cat].name}</p>
+                        <p style={{fontSize:11,color:"rgba(255,255,255,.38)",margin:"1px 0 0"}}>{cnt} kesilapan — kaji definisi & isu Shariah</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div style={{borderRadius:17,padding:15,background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)"}}>
+              <p style={{color:"#fbbf24",fontWeight:700,fontSize:13,margin:"0 0 7px"}}>👩‍🏫 Cadangan Pensyarah</p>
+              <p style={{color:"#fde68a",fontSize:13,lineHeight:1.78,margin:0}}>
+                {pct>=80?"Penguasaan cemerlang! Pertimbangkan topik lanjutan seperti struktur Sukuk dan Kontrak Hibrid."
+                :pct>=50?"Asas yang baik. Fokus pada kontrak yang anda tersilap dan kaji ciri-ciri yang membezakannya. Terutama senario yang melibatkan kontrak serupa (contoh: Ijarah vs AITAB)."
+                :"Kaji semula definisi kontrak teras bersama pensyarah anda. Fahami elemen ekonomi setiap kontrak sebelum menghafal nama."}
+              </p>
+            </div>
+          </div>
+        )}
+        {tab==="bdg"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:11}}>
+            <p style={{color:"rgba(255,255,255,.38)",fontSize:12,textAlign:"center",margin:"0 0 3px"}}>{badges.length} daripada {BADGES.length} lencana diperolehi</p>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}}>
+              {BADGES.map(b=>{
+                const e=badges.includes(b.id);
+                return(
+                  <div key={b.id} className={`bdg-c ${e?"bdg-e au":"bdg-l"}`}>
+                    <div style={{fontSize:30,marginBottom:5}}>{e?b.emoji:"🔒"}</div>
+                    <p style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:12,color:e?"#fbbf24":"rgba(255,255,255,.28)",margin:"0 0 3px"}}>{b.name}</p>
+                    <p style={{fontSize:10,color:"rgba(255,255,255,.33)",margin:0}}>{b.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <div style={{display:"flex",flexDirection:"column",gap:10,marginTop:16}}>
+          <button className="btn-p" onClick={onRestart}>🔄  Main Semula</button>
+          <button className="btn-o" onClick={onHome}>🏠  Halaman Utama</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [screen,setScreen]=useState("home");
+  const [gd,setGd]=useState(null);
+  return(
+    <div>
+      {screen==="home"&&<Home onGame={()=>setScreen("game")} onLearn={()=>setScreen("learn")}/>}
+      {screen==="learn"&&<Learn onBack={()=>setScreen("home")}/>}
+      {screen==="game"&&<Game onFinish={d=>{setGd(d);setScreen("result");}}/>}
+      {screen==="result"&&gd&&<Result data={gd} onHome={()=>{setGd(null);setScreen("home");}} onRestart={()=>{setGd(null);setScreen("game");}}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
